@@ -16,12 +16,13 @@
 - [ ] Card-Smoke-Tests: unavailable/unknown/NaN-Rendering für alle Cards (Vitest) <!-- priority:medium -->
 
 ### Bestehend
-- [ ] Test-Backfill: Backend Routes
 - [ ] Test-Backfill: Frontend Cards
 - [ ] Lovelace-native Distribution (das-home-insights)
 - [ ] Weitere E2E-Tests: HA-down + Config-override
 
 ## In Progress
+
+- [ ] Test-Backfill: Backend Routes (Branch `test/backend-routes`, PR offen)
 
 ### prince-ui Einführung (Branch `feat/prince-ui`)
 - [x] prince-ui vendoren + via pnpm installieren; Baseline tsc/build grün
