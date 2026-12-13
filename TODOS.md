@@ -13,7 +13,7 @@
 - [ ] MediaPlayerCard: Lautstärke-Slider + Quellen-/Gruppen-Auswahl inline <!-- priority:low -->
 - [ ] Zentrale weatherConditions-Map (DRY — ersetzt 4 duplizierte CONDITION_TEXT-Maps) <!-- priority:medium -->
 - [ ] Backend discovery: stabile, kollisionsfreie Card-IDs (slug aus entity_id statt positions-basiertem c{n}) <!-- priority:medium -->
-- [ ] Card-Smoke-Tests: unavailable/unknown/NaN-Rendering für alle Cards (Vitest) <!-- priority:medium -->
+- [x] Card-Smoke-Tests: unavailable/unknown/NaN-Rendering für alle Cards (Vitest) — Branch `test/card-smoke`, gefundene Bugs als `it.todo` in `cardSmoke.test.tsx` <!-- priority:medium -->
 
 ### Bestehend
 - [ ] Test-Backfill: Backend Routes
