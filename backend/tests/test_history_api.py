@@ -104,3 +104,43 @@ def test_history_rejects_invalid_hours(client, monkeypatch):
     _install_fake_ha(monkeypatch, rows=[])
     resp = client.get("/api/history", params={"entity_id": "sensor.x", "hours": 999})
     assert resp.status_code == 422
+
+
+def test_history_returns_state_changes_for_timeline(client, monkeypatch):
+    """Non-numeric states are kept in ``states`` (detail popup timeline)."""
+    rows = [
+        {"s": "off", "lu": 100.0},
+        {"s": "on", "lu": 200.0},
+        {"s": "unavailable", "lu": 300.0},
+        {"s": "unknown", "lc": 400.0},
+    ]
+    _install_fake_ha(monkeypatch, rows=rows)
+    resp = client.get("/api/history", params={"entity_id": "binary_sensor.door"})
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["points"] == []
+    assert data["states"] == [
+        {"t": 100, "s": "off"},
+        {"t": 200, "s": "on"},
+        {"t": 300, "s": "unavailable"},
+        {"t": 400, "s": "unknown"},
+    ]
+
+
+def test_history_drops_nan_inf_and_malformed_rows(client, monkeypatch):
+    """NaN/inf values and broken timestamps never reach the JSON response."""
+    rows = [
+        {"s": "NaN", "lu": 100.0},
+        {"s": "inf", "lu": 110.0},
+        {"s": "1.5", "lu": "kaputt"},
+        {"s": "2.5", "lu": float("inf")},
+        {"s": None, "lu": 120.0},
+        {"lu": 130.0},
+        {"s": "3.5", "lu": 140.0},
+    ]
+    _install_fake_ha(monkeypatch, rows=rows)
+    resp = client.get("/api/history", params={"entity_id": "sensor.x"})
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["points"] == [{"t": 140, "v": 3.5}]
+    assert [s["s"] for s in data["states"]] == ["NaN", "inf", "3.5"]

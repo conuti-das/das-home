@@ -1,0 +1,125 @@
+.entity-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 8px;
+}
+
+.entity-detail__state {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--dh-gray100);
+}
+
+.entity-detail__value {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.entity-detail__unit {
+  font-size: 18px;
+  opacity: 0.7;
+}
+
+.entity-detail__since {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--dh-label-secondary, var(--dh-gray100));
+}
+
+.entity-detail__state--na .entity-detail__value {
+  font-size: 24px;
+  color: var(--dh-label-secondary, var(--dh-gray100));
+}
+
+.entity-detail__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--dh-card-radius, 16px);
+  background: var(--dh-fill-quaternary, rgba(128, 128, 128, 0.08));
+}
+
+.entity-detail__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.entity-detail__section-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dh-gray100);
+}
+
+.entity-detail__ranges {
+  display: flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--dh-fill-tertiary, rgba(128, 128, 128, 0.12));
+}
+
+.entity-detail__range {
+  border: none;
+  background: transparent;
+  color: var(--dh-gray100);
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.entity-detail__range.active {
+  background: var(--dh-gray300, rgba(255, 255, 255, 0.9));
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.entity-detail__hint {
+  font-size: 13px;
+  color: var(--dh-label-secondary, var(--dh-gray100));
+  padding: 24px 0;
+  text-align: center;
+}
+
+.entity-detail__attrs summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dh-gray100);
+}
+
+.entity-detail__attrs dl {
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.entity-detail__attr {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.entity-detail__attr dt {
+  color: var(--dh-label-secondary, var(--dh-gray100));
+  text-transform: capitalize;
+}
+
+.entity-detail__attr dd {
+  margin: 0;
+  color: var(--dh-gray100);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
