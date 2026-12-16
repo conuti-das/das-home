@@ -24,7 +24,7 @@ export function ClimateCard({ card, onCardAction }: CardComponentProps) {
       symbol={currentTemp != null ? "\u00B0" : undefined}
       icon="temperature"
       isOn={isActive}
-      onClick={() => onCardAction?.("climate-detail", { entityId: card.entity })}
+      onClick={() => onCardAction?.("entity-detail", { entityId: card.entity })}
       cardType="climate"
       muted={!available}
     />
