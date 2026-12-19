@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-lovelace/
 .vite/
 
 # Vendored prince-ui tarballs are committed so the branch builds reproducibly
