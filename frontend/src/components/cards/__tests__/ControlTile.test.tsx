@@ -61,7 +61,7 @@ describe("ControlTile", () => {
     );
     const gear = container.querySelector(".control-tile__settings") as HTMLElement;
     fireEvent.click(gear);
-    expect(onCardAction).toHaveBeenCalledWith("light-detail", { entityId: "light.lamp" });
+    expect(onCardAction).toHaveBeenCalledWith("entity-detail", { entityId: "light.lamp" });
   });
 
   it("renders a switch as a toggle pill (no slider, no %)", () => {

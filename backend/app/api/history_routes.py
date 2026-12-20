@@ -1,7 +1,8 @@
-"""/api/history — short-term numeric entity history for card sparklines.
+"""/api/history — short-term entity history for sparklines and detail popups.
 
 Calls HA's ``history/history_during_period`` over the shared WebSocket and
-returns a compact ``{t, v}`` series. Cached per (entity_id, hours) for 5
+returns a compact numeric ``{t, v}`` series (``points``) plus the raw state
+changes ``{t, s}`` (``states``) for non-numeric entities (state timeline). Cached per (entity_id, hours) for 5
 minutes so a dashboard full of sensor cards does not hammer the recorder.
 """
 from __future__ import annotations
@@ -29,11 +30,20 @@ class HistoryPoint(BaseModel):
     v: float
 
 
+class StatePoint(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    t: int  # unix seconds
+    s: str
+
+
 class HistoryResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     entity_id: str
     points: list[HistoryPoint] = Field(default_factory=list)
+    # Every state change (incl. "unavailable"/"unknown"/text), oldest first.
+    states: list[StatePoint] = Field(default_factory=list)
 
 
 def clear_cache() -> None:
@@ -54,8 +64,23 @@ def _parse_point(raw: dict) -> HistoryPoint | None:
         return None
     try:
         value = float(state)
-        return HistoryPoint(t=int(float(ts)), v=value)
-    except (TypeError, ValueError):
+        int(float(ts))
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if value != value or value in (float("inf"), float("-inf")):  # NaN/inf
+        return None
+    return HistoryPoint(t=int(float(ts)), v=value)
+
+
+def _parse_state(raw: dict) -> StatePoint | None:
+    """Parse one row into a raw state change, or None if malformed."""
+    state = raw.get("s")
+    ts = raw.get("lu", raw.get("lc"))
+    if state is None or ts is None:
+        return None
+    try:
+        return StatePoint(t=int(float(ts)), s=str(state))
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -101,6 +126,10 @@ async def get_history(
         p for p in (_parse_point(r) for r in rows if isinstance(r, dict)) if p is not None
     ]
 
-    payload = HistoryResponse(entity_id=entity_id, points=points)
+    states = [
+        p for p in (_parse_state(r) for r in rows if isinstance(r, dict)) if p is not None
+    ]
+
+    payload = HistoryResponse(entity_id=entity_id, points=points, states=states)
     _cache[key] = (time.monotonic(), payload)
     return payload

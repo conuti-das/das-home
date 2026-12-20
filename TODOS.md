@@ -3,7 +3,7 @@
 ## Backlog
 
 ### Card-/UX-Verbesserungen (Review 2026-06-02, HA-Anwender-Mehrwert)
-- [ ] Einheitliche Detail-Popups (more-info) mit Verlaufskurve für alle Cards (Tap-on-body) <!-- priority:high -->
+- [ ] Einheitliche Detail-Popups (more-info) mit Verlaufskurve für alle Cards (Tap-on-body) — Branch `feat/detail-popups`, PR offen <!-- priority:high -->
 - [ ] area_small: Status-Fallback (Lichter-an-Zähler, Geräteanzahl) wenn keine Klimadaten — Card wirkt sonst leer <!-- priority:medium -->
 - [ ] Light: Card-Größe an Render-Pfad koppeln (dimmbar → mind. 2x1, sonst Slider gequetscht) <!-- priority:medium -->
 - [ ] AreaCardV2 special-button: echte Aktion je Domain (vacuum.start/return etc.) statt funktionslos <!-- priority:medium -->
@@ -18,11 +18,13 @@
 ### Bestehend
 - [ ] Test-Backfill: Frontend Cards
 - [ ] Lovelace-native Distribution (das-home-insights) — Karte ohne Server gebaut (Branch `feat/lovelace-package`, PR offen), HACS-Weg offen
-- [ ] Weitere E2E-Tests: HA-down + Config-override
+- [x] Weitere E2E-Tests: HA-down + Config-override — Branch `test/e2e-ha-down-config`, PR offen; Loop-Test als `test.fail` bis PR 5 gemergt ist
 
 ## In Progress
 
+- [ ] CI wieder lauffähig: ci.yml auf GitHub-hosted Runner (Branch `fix/ci-runner`, PR offen)
 - [ ] Test-Backfill: Backend Routes (Branch `test/backend-routes`, PR offen)
+- [ ] Fix: HomeOpsBriefing fragt `/api/insights` mit Entity-Overrides endlos ab (Branch `fix/briefing-loop`, PR offen)
 
 ### prince-ui Einführung (Branch `feat/prince-ui`)
 - [x] prince-ui vendoren + via pnpm installieren; Baseline tsc/build grün

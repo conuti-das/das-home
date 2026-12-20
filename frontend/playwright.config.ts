@@ -13,6 +13,11 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
     trace: "retain-on-failure",
+    // Optional: vorinstalliertes Chromium nutzen (z. B. Cloud-/CI-Container
+    // mit abweichender Browser-Revision). Ohne Variable: Playwright-Default.
+    launchOptions: process.env.PW_CHROMIUM_PATH
+      ? { executablePath: process.env.PW_CHROMIUM_PATH }
+      : {},
   },
   webServer: [
     {

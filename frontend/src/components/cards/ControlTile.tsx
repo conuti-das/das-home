@@ -145,7 +145,7 @@ export function ControlTile({ entityId, callService, onCardAction }: ControlTile
   const handleSettings = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
-      onCardAction?.("light-detail", { entityId });
+      onCardAction?.("entity-detail", { entityId });
     },
     [onCardAction, entityId],
   );

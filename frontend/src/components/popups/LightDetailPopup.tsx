@@ -1,8 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Icon } from "@ui5/webcomponents-react";
 import { useEntity } from "@/hooks/useEntity";
-import { PopupModal } from "@/components/layout/PopupModal";
-import type { PopupProps } from "./PopupRegistry";
+import type { DetailControlsProps } from "./PopupRegistry";
 import "./LightDetailPopup.css";
 
 type ColorMode = "brightness" | "color" | "color_temp";
@@ -22,21 +21,27 @@ const COLOR_PRESETS: Array<{ name: string; h: number; s: number; hex: string }> 
   { name: "Bernstein", h: 45, s: 100, hex: "#ffbf00" },
 ];
 
-export function LightDetailPopup({ onClose, callService, props }: PopupProps) {
-  const entityId = (props?.entityId as string) || "";
+/**
+ * Light controls (brightness, colour, colour temperature, effects). Rendered
+ * as the domain section of the unified EntityDetailPopup.
+ */
+function finiteOr(v: unknown, fallback: number): number {
+  return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : fallback;
+}
+
+export function LightControls({ entityId, callService }: DetailControlsProps) {
   const entity = useEntity(entityId);
   const attrs = entity?.attributes || {};
   const isOn = entity?.state === "on";
-  const name = (attrs.friendly_name as string) || entityId;
 
   const brightness = attrs.brightness as number | undefined;
-  const brightnessPct = brightness !== undefined ? Math.round((brightness / 255) * 100) : 0;
+  const brightnessPct = Number.isFinite(brightness) ? Math.round(((brightness as number) / 255) * 100) : 0;
   const supportedModes = (attrs.supported_color_modes as string[]) || [];
   const effectList = (attrs.effect_list as string[]) || [];
   const currentEffect = (attrs.effect as string) || "";
   const colorTempKelvin = attrs.color_temp_kelvin as number | undefined;
-  const minKelvin = (attrs.min_color_temp_kelvin as number) || 2000;
-  const maxKelvin = (attrs.max_color_temp_kelvin as number) || 6500;
+  const minKelvin = finiteOr(attrs.min_color_temp_kelvin, 2000);
+  const maxKelvin = Math.max(finiteOr(attrs.max_color_temp_kelvin, 6500), minKelvin + 1);
   const hsColor = attrs.hs_color as [number, number] | undefined;
 
   const hasColor = supportedModes.some((m) => m === "hs" || m === "xy" || m === "rgb" || m === "rgbw" || m === "rgbww");
@@ -163,142 +168,140 @@ export function LightDetailPopup({ onClose, callService, props }: PopupProps) {
   }, [callService, entityId]);
 
   const displayPct = optimisticPct ?? (isOn ? brightnessPct : 0);
-  const displayTemp = optimisticTemp ?? colorTempKelvin ?? Math.round((minKelvin + maxKelvin) / 2);
+  const displayTemp = optimisticTemp ?? (Number.isFinite(colorTempKelvin) ? colorTempKelvin : undefined) ?? Math.round((minKelvin + maxKelvin) / 2);
   const tempRatio = (displayTemp - minKelvin) / (maxKelvin - minKelvin);
 
   return (
-    <PopupModal open title={name} icon="lightbulb" onClose={onClose}>
-      <div className="light-detail">
-        {/* Brightness display + power toggle */}
-        <div className="light-detail__header-row">
-          <div className="light-detail__brightness-label">
-            {isOn ? `${displayPct}%` : "Aus"}
-          </div>
-          <button
-            className={`light-detail__power-btn${isOn ? " active" : ""}`}
-            onClick={togglePower}
-            title={isOn ? "Ausschalten" : "Einschalten"}
-          >
-            <Icon name="lightbulb" style={{ width: 22, height: 22 }} />
-          </button>
+    <div className="light-detail">
+      {/* Brightness display + power toggle */}
+      <div className="light-detail__header-row">
+        <div className="light-detail__brightness-label">
+          {isOn ? `${displayPct}%` : "Aus"}
         </div>
-
-        {/* Vertical brightness slider */}
-        <div className="light-detail__slider-area">
-          <div
-            ref={sliderRef}
-            className="light-detail__vslider"
-            onPointerDown={handleVerticalPointerDown}
-          >
-            <div
-              className="light-detail__vslider-fill"
-              style={{ height: `${displayPct}%` }}
-            />
-            <div className="light-detail__vslider-icon">
-              <Icon name="lightbulb" style={{ width: 28, height: 28, color: "rgba(255,255,255,0.9)" }} />
-            </div>
-          </div>
-        </div>
-
-        {/* Color mode tabs */}
-        {(hasColor || hasColorTemp) && (
-          <div className="light-detail__tabs">
-            <button
-              className={`light-detail__tab${activeTab === "brightness" ? " active" : ""}`}
-              onClick={() => setActiveTab("brightness")}
-            >
-              <Icon name="lightbulb" style={{ width: 16, height: 16 }} />
-            </button>
-            {hasColor && (
-              <button
-                className={`light-detail__tab${activeTab === "color" ? " active" : ""}`}
-                onClick={() => setActiveTab("color")}
-              >
-                <Icon name="palette" style={{ width: 16, height: 16 }} />
-              </button>
-            )}
-            {hasColorTemp && (
-              <button
-                className={`light-detail__tab${activeTab === "color_temp" ? " active" : ""}`}
-                onClick={() => setActiveTab("color_temp")}
-              >
-                <Icon name="temperature" style={{ width: 16, height: 16 }} />
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Color presets view */}
-        {activeTab === "color" && hasColor && (
-          <div className="light-detail__colors">
-            {COLOR_PRESETS.map((preset) => (
-              <button
-                key={preset.name}
-                className={`light-detail__color-btn${
-                  selectedColor && selectedColor[0] === preset.h && selectedColor[1] === preset.s ? " active" : ""
-                }`}
-                style={{ background: preset.hex }}
-                onClick={() => handleColorPreset(preset.h, preset.s)}
-                title={preset.name}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Color temperature view */}
-        {activeTab === "color_temp" && hasColorTemp && (
-          <div className="light-detail__temp">
-            <div className="light-detail__temp-labels">
-              <span>Warm</span>
-              <span>{Math.round(displayTemp)}K</span>
-              <span>Kalt</span>
-            </div>
-            <div
-              ref={tempSliderRef}
-              className="light-detail__temp-slider"
-              onPointerDown={handleTempPointerDown}
-            >
-              <div
-                className="light-detail__temp-thumb"
-                style={{ left: `${tempRatio * 100}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Effects */}
-        {hasEffects && (
-          <div className="light-detail__effects">
-            <button
-              className="light-detail__effect-toggle"
-              onClick={() => setShowEffects(!showEffects)}
-            >
-              <Icon name="media-play" style={{ width: 14, height: 14 }} />
-              <span>{currentEffect || "Effekt"}</span>
-              <Icon name={showEffects ? "slim-arrow-up" : "slim-arrow-down"} style={{ width: 12, height: 12, marginLeft: "auto" }} />
-            </button>
-            {showEffects && (
-              <div className="light-detail__effect-list">
-                <button
-                  className={`light-detail__effect-chip${!currentEffect || currentEffect === "Solid" || currentEffect === "None" ? " active" : ""}`}
-                  onClick={clearEffect}
-                >
-                  Keine
-                </button>
-                {effectList.map((effect) => (
-                  <button
-                    key={effect}
-                    className={`light-detail__effect-chip${effect === currentEffect ? " active" : ""}`}
-                    onClick={() => handleEffectSelect(effect)}
-                  >
-                    {effect}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        <button
+          className={`light-detail__power-btn${isOn ? " active" : ""}`}
+          onClick={togglePower}
+          title={isOn ? "Ausschalten" : "Einschalten"}
+        >
+          <Icon name="lightbulb" style={{ width: 22, height: 22 }} />
+        </button>
       </div>
-    </PopupModal>
+
+      {/* Vertical brightness slider */}
+      <div className="light-detail__slider-area">
+        <div
+          ref={sliderRef}
+          className="light-detail__vslider"
+          onPointerDown={handleVerticalPointerDown}
+        >
+          <div
+            className="light-detail__vslider-fill"
+            style={{ height: `${displayPct}%` }}
+          />
+          <div className="light-detail__vslider-icon">
+            <Icon name="lightbulb" style={{ width: 28, height: 28, color: "rgba(255,255,255,0.9)" }} />
+          </div>
+        </div>
+      </div>
+
+      {/* Color mode tabs */}
+      {(hasColor || hasColorTemp) && (
+        <div className="light-detail__tabs">
+          <button
+            className={`light-detail__tab${activeTab === "brightness" ? " active" : ""}`}
+            onClick={() => setActiveTab("brightness")}
+          >
+            <Icon name="lightbulb" style={{ width: 16, height: 16 }} />
+          </button>
+          {hasColor && (
+            <button
+              className={`light-detail__tab${activeTab === "color" ? " active" : ""}`}
+              onClick={() => setActiveTab("color")}
+            >
+              <Icon name="palette" style={{ width: 16, height: 16 }} />
+            </button>
+          )}
+          {hasColorTemp && (
+            <button
+              className={`light-detail__tab${activeTab === "color_temp" ? " active" : ""}`}
+              onClick={() => setActiveTab("color_temp")}
+            >
+              <Icon name="temperature" style={{ width: 16, height: 16 }} />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Color presets view */}
+      {activeTab === "color" && hasColor && (
+        <div className="light-detail__colors">
+          {COLOR_PRESETS.map((preset) => (
+            <button
+              key={preset.name}
+              className={`light-detail__color-btn${
+                selectedColor && selectedColor[0] === preset.h && selectedColor[1] === preset.s ? " active" : ""
+              }`}
+              style={{ background: preset.hex }}
+              onClick={() => handleColorPreset(preset.h, preset.s)}
+              title={preset.name}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Color temperature view */}
+      {activeTab === "color_temp" && hasColorTemp && (
+        <div className="light-detail__temp">
+          <div className="light-detail__temp-labels">
+            <span>Warm</span>
+            <span>{Math.round(displayTemp)}K</span>
+            <span>Kalt</span>
+          </div>
+          <div
+            ref={tempSliderRef}
+            className="light-detail__temp-slider"
+            onPointerDown={handleTempPointerDown}
+          >
+            <div
+              className="light-detail__temp-thumb"
+              style={{ left: `${tempRatio * 100}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Effects */}
+      {hasEffects && (
+        <div className="light-detail__effects">
+          <button
+            className="light-detail__effect-toggle"
+            onClick={() => setShowEffects(!showEffects)}
+          >
+            <Icon name="media-play" style={{ width: 14, height: 14 }} />
+            <span>{currentEffect || "Effekt"}</span>
+            <Icon name={showEffects ? "slim-arrow-up" : "slim-arrow-down"} style={{ width: 12, height: 12, marginLeft: "auto" }} />
+          </button>
+          {showEffects && (
+            <div className="light-detail__effect-list">
+              <button
+                className={`light-detail__effect-chip${!currentEffect || currentEffect === "Solid" || currentEffect === "None" ? " active" : ""}`}
+                onClick={clearEffect}
+              >
+                Keine
+              </button>
+              {effectList.map((effect) => (
+                <button
+                  key={effect}
+                  className={`light-detail__effect-chip${effect === currentEffect ? " active" : ""}`}
+                  onClick={() => handleEffectSelect(effect)}
+                >
+                  {effect}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

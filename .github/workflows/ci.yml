@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+# Runner: GitHub-hosted (ubuntu-latest). Pull Requests laufen immer dort, damit
+# Fork-Code nie auf einem self-hosted Runner landet (öffentliches Repo).
+# Für push-Läufe kann die Repo-Variable CI_RUNNER einen self-hosted Runner setzen
+# (z. B. das ARC-Scale-Set "das-home").
 jobs:
   backend-test:
-    runs-on: das-home
+    runs-on: ${{ github.event_name == 'push' && vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,7 +31,7 @@ jobs:
           python -m pytest tests/ -v
 
   frontend-build:
-    runs-on: das-home
+    runs-on: ${{ github.event_name == 'push' && vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -47,7 +51,7 @@ jobs:
 
   docker-standalone:
     needs: [backend-test, frontend-build]
-    runs-on: das-home
+    runs-on: ${{ github.event_name == 'push' && vars.CI_RUNNER || 'ubuntu-latest' }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
@@ -81,7 +85,7 @@ jobs:
 
   docker-addon-amd64:
     needs: [backend-test, frontend-build]
-    runs-on: das-home
+    runs-on: ${{ github.event_name == 'push' && vars.CI_RUNNER || 'ubuntu-latest' }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
@@ -113,7 +117,7 @@ jobs:
 
   docker-addon-aarch64:
     needs: [backend-test, frontend-build]
-    runs-on: das-home
+    runs-on: ${{ github.event_name == 'push' && vars.CI_RUNNER || 'ubuntu-latest' }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
