@@ -24,6 +24,7 @@
 
 - [ ] CI wieder lauffähig: ci.yml auf GitHub-hosted Runner (Branch `fix/ci-runner`, PR offen)
 - [ ] Test-Backfill: Backend Routes (Branch `test/backend-routes`, PR offen)
+- [ ] Fix: HomeOpsBriefing fragt `/api/insights` mit Entity-Overrides endlos ab (Branch `fix/briefing-loop`, PR offen)
 
 ### prince-ui Einführung (Branch `feat/prince-ui`)
 - [x] prince-ui vendoren + via pnpm installieren; Baseline tsc/build grün
