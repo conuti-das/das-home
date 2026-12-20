@@ -6,7 +6,7 @@
  * Farben kommen über `--prn-*`-Tokens; Kachel-Layout/Typo bleibt app-lokal
  * in HomeOpsBriefing.css (über die Token-Bridge an prince-ui gekoppelt).
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchInsights } from "@/services/api";
 import type {
   CardComponentProps,
@@ -52,7 +52,15 @@ export default function HomeOpsBriefing({ card }: CardComponentProps) {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const mountedRef = useRef(true);
 
-  const overrides = extractOverrides(card.config);
+  // extractOverrides() baut bei jedem Aufruf ein neues Objekt. Ohne stabile
+  // Referenz liefen load() und der Polling-Effect nach jedem Render neu an:
+  // Endlosschleife auf /api/insights, sobald Overrides gesetzt sind.
+  // Der Inhalt (als JSON) ist der Schlüssel, nicht die Objekt-Identität.
+  const overridesKey = JSON.stringify(extractOverrides(card.config) ?? null);
+  const overrides = useMemo<InsightsOverrides | undefined>(
+    () => JSON.parse(overridesKey) ?? undefined,
+    [overridesKey],
+  );
 
   const load = useCallback(async () => {
     try {
