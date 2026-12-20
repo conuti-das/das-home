@@ -47,6 +47,18 @@
 - [x] SensorCard „unavailable°C/%/kr/kWh" → zentraler `formatStateValue` (kein Unit-Anhang bei unavailable)
 - [x] SensorCard rohe ISO-Timestamps → `device_class`-basierte Datumsformatierung
 
+---
+
+# Legacy Notes
+
+_Long-Form-Backlog vor der Migration. Hier liegen die Details zu den oben aufgelisteten Backlog-Tasks._
+
+# Backlog / Deferred Work
+
+Projekt-weites Backlog von Arbeit die bewusst verschoben wurde. Pro Eintrag: **What / Why / Pros / Cons / Context / Depends-on**.
+
+---
+
 ## Test-Backfill: Backend Routes
 
 **What:** Backend-Tests hinzufügen für `api/discovery_routes.py`, `api/panel_routes.py`, `api/media_routes.py`, `api/hacs_routes.py`, `api/calendar_routes.py`, und `ws/proxy.py`.
