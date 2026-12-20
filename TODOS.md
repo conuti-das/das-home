@@ -17,7 +17,7 @@
 
 ### Bestehend
 - [ ] Test-Backfill: Frontend Cards
-- [ ] Lovelace-native Distribution (das-home-insights)
+- [ ] Lovelace-native Distribution (das-home-insights) — Karte ohne Server gebaut (Branch `feat/lovelace-package`, PR offen), HACS-Weg offen
 - [x] Weitere E2E-Tests: HA-down + Config-override — Branch `test/e2e-ha-down-config`, PR offen; Loop-Test als `test.fail` bis PR 5 gemergt ist
 
 ## In Progress
