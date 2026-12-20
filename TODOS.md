@@ -22,6 +22,7 @@
 
 ## In Progress
 
+- [ ] CI wieder lauffähig: ci.yml auf GitHub-hosted Runner (Branch `fix/ci-runner`, PR offen)
 - [ ] Test-Backfill: Backend Routes (Branch `test/backend-routes`, PR offen)
 
 ### prince-ui Einführung (Branch `feat/prince-ui`)
