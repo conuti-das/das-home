@@ -2,6 +2,7 @@ import { PillCard } from "./PillCard";
 import { LightSliderCard } from "./LightSliderCard";
 import { useEntity } from "@/hooks/useEntity";
 import type { CardComponentProps } from "./CardRegistry";
+import { moreInfoHandler } from "./moreInfo";
 
 export function LightCard({ card, callService, onCardAction }: CardComponentProps) {
   const entity = useEntity(card.entity);
@@ -24,6 +25,7 @@ export function LightCard({ card, callService, onCardAction }: CardComponentProp
   return (
     <PillCard
       entityId={card.entity}
+      onMoreInfo={moreInfoHandler(card.entity, onCardAction)}
       label={name}
       value={isOn ? "On" : "Off"}
       icon="lightbulb"

@@ -4,6 +4,7 @@ import { useEntity } from "@/hooks/useEntity";
 import { useSensorHistory } from "@/hooks/useSensorHistory";
 import { formatStateValue, entityFriendlyName, numericState } from "@/utils/formatEntityState";
 import type { CardComponentProps } from "./CardRegistry";
+import { moreInfoHandler } from "./moreInfo";
 
 const DEVICE_CLASS_ICONS: Record<string, string> = {
   temperature: "temperature",
@@ -18,7 +19,7 @@ const DEVICE_CLASS_ICONS: Record<string, string> = {
   co2: "cloud",
 };
 
-export function SensorCard({ card }: CardComponentProps) {
+export function SensorCard({ card, onCardAction }: CardComponentProps) {
   const entity = useEntity(card.entity);
   const name = entityFriendlyName(card.entity, entity);
   const { value, unit, available } = formatStateValue(entity);
@@ -34,6 +35,7 @@ export function SensorCard({ card }: CardComponentProps) {
   return (
     <PillCard
       entityId={card.entity}
+      onMoreInfo={moreInfoHandler(card.entity, onCardAction)}
       label={name}
       value={value}
       symbol={unit}

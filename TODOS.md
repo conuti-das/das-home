@@ -3,7 +3,6 @@
 ## Backlog
 
 ### Card-/UX-Verbesserungen (Review 2026-06-02, HA-Anwender-Mehrwert)
-- [ ] Einheitliche Detail-Popups (more-info) mit Verlaufskurve für alle Cards (Tap-on-body) <!-- priority:high -->
 - [ ] area_small: Status-Fallback (Lichter-an-Zähler, Geräteanzahl) wenn keine Klimadaten — Card wirkt sonst leer <!-- priority:medium -->
 - [ ] Light: Card-Größe an Render-Pfad koppeln (dimmbar → mind. 2x1, sonst Slider gequetscht) <!-- priority:medium -->
 - [ ] AreaCardV2 special-button: echte Aktion je Domain (vacuum.start/return etc.) statt funktionslos <!-- priority:medium -->
@@ -13,16 +12,12 @@
 - [ ] MediaPlayerCard: Lautstärke-Slider + Quellen-/Gruppen-Auswahl inline <!-- priority:low -->
 - [ ] Zentrale weatherConditions-Map (DRY — ersetzt 4 duplizierte CONDITION_TEXT-Maps) <!-- priority:medium -->
 - [ ] Backend discovery: stabile, kollisionsfreie Card-IDs (slug aus entity_id statt positions-basiertem c{n}) <!-- priority:medium -->
-- [x] Card-Smoke-Tests: unavailable/unknown/NaN-Rendering für alle Cards (Vitest) — Branch `test/card-smoke`, gefundene Bugs als `it.todo` in `cardSmoke.test.tsx` <!-- priority:medium -->
 
 ### Bestehend
 - [ ] Test-Backfill: Frontend Cards
-- [ ] Lovelace-native Distribution (das-home-insights)
-- [ ] Weitere E2E-Tests: HA-down + Config-override
+- [ ] Lovelace-Karte das-home-insights über HACS verteilbar machen (Karte selbst ist mit #9 gemergt)
 
 ## In Progress
-
-- [ ] Test-Backfill: Backend Routes (Branch `test/backend-routes`, PR offen)
 
 ### prince-ui Einführung (Branch `feat/prince-ui`)
 - [x] prince-ui vendoren + via pnpm installieren; Baseline tsc/build grün
@@ -40,27 +35,21 @@
 
 ## Done
 
+### Gemergt Dezember 2026
+- [x] Einheitliche Detail-Popups (more-info) mit Verlaufskurve für alle Cards (#7)
+- [x] Card-Smoke-Tests: unavailable/unknown/NaN-Rendering für alle Cards (#2), gefundene Bugs als `it.todo` in `cardSmoke.test.tsx`
+- [x] Test-Backfill: Backend Routes (#3)
+- [x] Fix: HomeOpsBriefing fragt `/api/insights` mit Entity-Overrides nicht mehr endlos ab (#5)
+- [x] Weitere E2E-Tests: HA-down + Config-override (#6)
+- [x] CI wieder lauffähig: ci.yml auf GitHub-hosted Runner (#8)
+- [x] Lovelace-native Distribution (das-home-insights): Briefing als eigenständige Lovelace-Karte (#9)
+
 ### Review-Session 2026-06-02 — verifizierte Bug-Fixes
 - [x] `/api/discovery` 500 (+9 s) → `max_size=None` bei `websockets.connect` (4 Dateien); 1148 Entities, 200 OK
 - [x] AreaCardV2 „NaN°" → `numericState()` statt parseFloat-Truthiness-Check
 - [x] React Key-Kollision (c134–c137 doppelt) → deterministische ID-Dedup in `migrateCards`
 - [x] SensorCard „unavailable°C/%/kr/kWh" → zentraler `formatStateValue` (kein Unit-Anhang bei unavailable)
 - [x] SensorCard rohe ISO-Timestamps → `device_class`-basierte Datumsformatierung
-- [x] media_player/special unavailable → `entityFriendlyName` (kein roher `entity_id` mehr)
-- [x] UI5-Icon „shower" (ungültig) → „blur"
-- [x] `/api/media/artwork` 500 (Kamera) → graceful 404 bei Upstream-Fehler
-- [x] ClimateCard unavailable → „—" statt rohem State; `current_temperature` finite-geprüft
-- [x] AreaCard temp/humidity → NaN-Schutz via `numericState`
-- [x] AreaCardV2 Area-Name kleingeschrieben → `titleize`-Fallback (z. B. „Wohnzimmer")
-- [x] AreaCardV2 toter Media-Button → mit `handleMediaToggle` verdrahtet
-- [x] Wetter „Bewolkt" → „Bewölkt" (i18n, 3 Dateien)
-- [x] Neuer Helfer `frontend/src/utils/formatEntityState.ts` + 12 Unit-Tests (grün)
-
-### Review-Session 2026-06-02 — verifizierte Verbesserungen
-- [x] device_class-basierte Sensor-Auswahl in AreaCardV2/AreaCard (liefert Temp/Feuchte statt Fehlgriff)
-- [x] ClimateCard Detail-Popup (Ist-/Soll-Temp ±, HVAC-Modi) — Card öffnete vorher nichts
-- [x] unavailable-Karten visuell gedimmt (opacity 0.55) via PillCard `muted`
-- [x] Sensor-Sparkline (24h-Verlauf): neuer `/api/history`-Endpoint + `useSensorHistory`-Hook + `Sparkline`-SVG in SensorCard (live verifiziert, 41 Punkte)
 
 ---
 

@@ -286,4 +286,74 @@ describe("HomeOpsBriefing", () => {
     expect(url).toContain("occupancy_entity=sensor.custom_presence");
     expect(url).toContain("uptime_entities=sensor.dev1%2Csensor.dev2");
   });
+  // Regression: extractOverrides() lieferte bei jedem Render ein neues Objekt,
+  // dadurch liefen load() und der useEffect nach jedem setData neu an und
+  // /api/insights wurde in einer Endlosschleife abgefragt.
+  describe("Entity-Overrides ohne Fetch-Schleife", () => {
+    const OVERRIDE_CONFIG = {
+      energyEntity: "sensor.custom_energy",
+      occupancyEntity: "sensor.custom_presence",
+      uptimeEntities: ["sensor.dev1", "sensor.dev2"],
+    };
+
+    function okResponse() {
+      return Promise.resolve(new Response(JSON.stringify(makePayload()), { status: 200 }));
+    }
+
+    async function settle() {
+      // Mehrere Render-/Microtask-Runden durchlaufen lassen, damit eine
+      // Schleife sichtbar würde (vorher: Dutzende Aufrufe in diesen Runden).
+      for (let i = 0; i < 20; i++) {
+        await act(async () => {
+          await new Promise((r) => setTimeout(r, 0));
+        });
+      }
+    }
+
+    it("fragt /api/insights mit Overrides nur einmal ab", async () => {
+      mockedFetch.mockImplementation(okResponse);
+      render(<HomeOpsBriefing card={makeCard(OVERRIDE_CONFIG)} callService={() => {}} />);
+
+      expect(await screen.findByTestId("hob-briefing")).toBeInTheDocument();
+      await settle();
+      expect(mockedFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("lädt nicht neu, wenn die Config neu erzeugt wird, aber gleich bleibt", async () => {
+      mockedFetch.mockImplementation(okResponse);
+      const { rerender } = render(
+        <HomeOpsBriefing card={makeCard(OVERRIDE_CONFIG)} callService={() => {}} />,
+      );
+      expect(await screen.findByTestId("hob-briefing")).toBeInTheDocument();
+      await settle();
+
+      rerender(
+        <HomeOpsBriefing
+          card={makeCard({ ...OVERRIDE_CONFIG, uptimeEntities: [...OVERRIDE_CONFIG.uptimeEntities] })}
+          callService={() => {}}
+        />,
+      );
+      await settle();
+      expect(mockedFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("lädt genau einmal neu, wenn sich ein Override ändert", async () => {
+      mockedFetch.mockImplementation(okResponse);
+      const { rerender } = render(
+        <HomeOpsBriefing card={makeCard(OVERRIDE_CONFIG)} callService={() => {}} />,
+      );
+      expect(await screen.findByTestId("hob-briefing")).toBeInTheDocument();
+      await settle();
+
+      rerender(
+        <HomeOpsBriefing
+          card={makeCard({ ...OVERRIDE_CONFIG, energyEntity: "sensor.other_energy" })}
+          callService={() => {}}
+        />,
+      );
+      await settle();
+      expect(mockedFetch).toHaveBeenCalledTimes(2);
+      expect(mockedFetch.mock.calls[1][0] as string).toContain("energy_entity=sensor.other_energy");
+    });
+  });
 });
