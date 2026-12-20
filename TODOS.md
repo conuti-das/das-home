@@ -18,11 +18,13 @@
 ### Bestehend
 - [ ] Test-Backfill: Frontend Cards
 - [ ] Lovelace-native Distribution (das-home-insights)
-- [ ] Weitere E2E-Tests: HA-down + Config-override
+- [x] Weitere E2E-Tests: HA-down + Config-override — Branch `test/e2e-ha-down-config`, PR offen; Loop-Test als `test.fail` bis PR 5 gemergt ist
 
 ## In Progress
 
+- [ ] CI wieder lauffähig: ci.yml auf GitHub-hosted Runner (Branch `fix/ci-runner`, PR offen)
 - [ ] Test-Backfill: Backend Routes (Branch `test/backend-routes`, PR offen)
+- [ ] Fix: HomeOpsBriefing fragt `/api/insights` mit Entity-Overrides endlos ab (Branch `fix/briefing-loop`, PR offen)
 
 ### prince-ui Einführung (Branch `feat/prince-ui`)
 - [x] prince-ui vendoren + via pnpm installieren; Baseline tsc/build grün
