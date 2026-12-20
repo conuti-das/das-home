@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.8.4
+
+### Added
+
+- Unified detail popup with a history chart for all entity cards. Display cards open it on tap, switch cards on long press (500 ms) or right click. Light and climate controls are now sections of this popup.
+- The briefing is also available as a standalone Lovelace card (`custom:das-home-insights-card`) that runs without the das-home server. Build it with `pnpm build:lovelace`. Distribution via HACS is not set up yet.
+
+### Fixed
+
+- The HomeOps briefing no longer re-fetches `/api/insights` in an endless loop when entity overrides are set.
+- The HACS proxy only serves allowlisted static frontend files (`hacsfiles/` and `local/`, only `.js`, `.mjs`, `.map`, `.json`, `.css`).
+
+### Changed
+
+- CI runs on GitHub-hosted runners again. Pull requests never run on a self-hosted runner.
+- Test coverage: backend route tests (discovery, panel, media, hacs, calendar, WebSocket proxy), smoke tests for all cards with `unavailable`, `unknown` and `NaN` states, and end-to-end tests for "Home Assistant down" and config overrides.
+
+### Hinzugefügt
+
+- Einheitliches Detail-Popup mit Verlaufskurve für alle Entity-Cards. Anzeige-Cards öffnen es per Tippen, Schalt-Cards per langem Drücken (500 ms) oder Rechtsklick. Licht- und Klima-Steuerung sind jetzt Abschnitte dieses Popups.
+- Das Briefing gibt es zusätzlich als eigenständige Lovelace-Karte (`custom:das-home-insights-card`), die ohne den das-home-Server läuft. Gebaut wird sie mit `pnpm build:lovelace`. Die Verteilung über HACS ist noch nicht eingerichtet.
+
+### Behoben
+
+- Das HomeOps-Briefing lädt `/api/insights` nicht mehr endlos neu, wenn Entity-Overrides gesetzt sind.
+- Der HACS-Proxy liefert nur noch freigegebene statische Frontend-Dateien aus (`hacsfiles/` und `local/`, nur `.js`, `.mjs`, `.map`, `.json`, `.css`).
+
+### Geändert
+
+- Die CI läuft wieder auf GitHub-gehosteten Runnern. Pull Requests laufen nie auf einem self-hosted Runner.
+- Testabdeckung: Routen-Tests im Backend (discovery, panel, media, hacs, calendar, WebSocket-Proxy), Smoke-Tests für alle Cards mit den Zuständen `unavailable`, `unknown` und `NaN` sowie End-to-End-Tests für „Home Assistant nicht erreichbar“ und Config-Overrides.
+
 ## 0.8.3
 
 ### Changed
