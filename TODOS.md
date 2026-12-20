@@ -3,7 +3,6 @@
 ## Backlog
 
 ### Card-/UX-Verbesserungen (Review 2026-06-02, HA-Anwender-Mehrwert)
-- [ ] Einheitliche Detail-Popups (more-info) mit Verlaufskurve für alle Cards (Tap-on-body) — Branch `feat/detail-popups`, PR offen <!-- priority:high -->
 - [ ] area_small: Status-Fallback (Lichter-an-Zähler, Geräteanzahl) wenn keine Klimadaten — Card wirkt sonst leer <!-- priority:medium -->
 - [ ] Light: Card-Größe an Render-Pfad koppeln (dimmbar → mind. 2x1, sonst Slider gequetscht) <!-- priority:medium -->
 - [ ] AreaCardV2 special-button: echte Aktion je Domain (vacuum.start/return etc.) statt funktionslos <!-- priority:medium -->
@@ -13,18 +12,12 @@
 - [ ] MediaPlayerCard: Lautstärke-Slider + Quellen-/Gruppen-Auswahl inline <!-- priority:low -->
 - [ ] Zentrale weatherConditions-Map (DRY — ersetzt 4 duplizierte CONDITION_TEXT-Maps) <!-- priority:medium -->
 - [ ] Backend discovery: stabile, kollisionsfreie Card-IDs (slug aus entity_id statt positions-basiertem c{n}) <!-- priority:medium -->
-- [x] Card-Smoke-Tests: unavailable/unknown/NaN-Rendering für alle Cards (Vitest) — Branch `test/card-smoke`, gefundene Bugs als `it.todo` in `cardSmoke.test.tsx` <!-- priority:medium -->
 
 ### Bestehend
 - [ ] Test-Backfill: Frontend Cards
-- [ ] Lovelace-native Distribution (das-home-insights) — Karte ohne Server gebaut (Branch `feat/lovelace-package`, PR offen), HACS-Weg offen
-- [x] Weitere E2E-Tests: HA-down + Config-override — Branch `test/e2e-ha-down-config`, PR offen; Loop-Test als `test.fail` bis PR 5 gemergt ist
+- [ ] Lovelace-native Distribution (das-home-insights) — Karte ohne Server gemergt (#9), HACS-Weg offen
 
 ## In Progress
-
-- [ ] CI wieder lauffähig: ci.yml auf GitHub-hosted Runner (Branch `fix/ci-runner`, PR offen)
-- [ ] Test-Backfill: Backend Routes (Branch `test/backend-routes`, PR offen)
-- [ ] Fix: HomeOpsBriefing fragt `/api/insights` mit Entity-Overrides endlos ab (Branch `fix/briefing-loop`, PR offen)
 
 ### prince-ui Einführung (Branch `feat/prince-ui`)
 - [x] prince-ui vendoren + via pnpm installieren; Baseline tsc/build grün
@@ -41,6 +34,14 @@
 - [ ] Visuelle Verifikation (design-shots Light+Dark) + Schlussbericht
 
 ## Done
+
+### Gemergt Dezember 2026
+- [x] Einheitliche Detail-Popups (more-info) mit Verlaufskurve für alle Cards (#7)
+- [x] Card-Smoke-Tests: unavailable/unknown/NaN-Rendering für alle Cards (#2), gefundene Bugs als `it.todo` in `cardSmoke.test.tsx`
+- [x] Test-Backfill: Backend Routes (#3)
+- [x] Fix: HomeOpsBriefing fragt `/api/insights` mit Entity-Overrides nicht mehr endlos ab (#5)
+- [x] Weitere E2E-Tests: HA-down + Config-override (#6)
+- [x] CI wieder lauffähig: ci.yml auf GitHub-hosted Runner (#8)
 
 ### Review-Session 2026-06-02 — verifizierte Bug-Fixes
 - [x] `/api/discovery` 500 (+9 s) → `max_size=None` bei `websockets.connect` (4 Dateien); 1148 Entities, 200 OK
