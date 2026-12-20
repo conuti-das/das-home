@@ -69,13 +69,8 @@ test.describe("Config override (briefing card)", () => {
     await expect(page.getByTestId("hob-briefing").getByText("4.56")).toBeVisible();
   });
 
-  // Known bug on main: with an override set, `extractOverrides` returns a new
-  // object each render, so `load` changes and the effect refetches in a loop.
-  // Fix is open in PR #5 (fix/briefing-loop). Once it is merged this test
-  // starts passing -> Playwright reports it as "unexpectedly passed": then
-  // remove `test.fail`.
+  // Regression guard for the refetch loop with overrides (fixed in PR #5).
   test("override does not cause a request loop", async ({ page }) => {
-    test.fail(true, "Briefing request loop with overrides, fixed by PR #5 (fix/briefing-loop)");
     const ha = await installHaMock(page, { cardConfig: OVERRIDE_CONFIG });
     await openHomeView(page);
     await expect(page.getByTestId("hob-briefing")).toBeVisible({ timeout: 15000 });
