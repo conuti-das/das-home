@@ -1,8 +1,9 @@
 import { PillCard } from "./PillCard";
 import { useEntity } from "@/hooks/useEntity";
 import type { CardComponentProps } from "./CardRegistry";
+import { moreInfoHandler } from "./moreInfo";
 
-export function SwitchCard({ card, callService }: CardComponentProps) {
+export function SwitchCard({ card, callService, onCardAction }: CardComponentProps) {
   const entity = useEntity(card.entity);
   const isOn = entity?.state === "on";
   const name = (entity?.attributes?.friendly_name as string) || card.entity;
@@ -15,6 +16,7 @@ export function SwitchCard({ card, callService }: CardComponentProps) {
   return (
     <PillCard
       entityId={card.entity}
+      onMoreInfo={moreInfoHandler(card.entity, onCardAction)}
       label={name}
       value={isOn ? "On" : "Off"}
       icon="switch-classes"

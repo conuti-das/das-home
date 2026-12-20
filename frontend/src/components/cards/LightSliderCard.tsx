@@ -116,7 +116,7 @@ export function LightSliderCard({ card, callService, onCardAction }: CardCompone
 
   const handleSettings = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
-    onCardAction?.("light-detail", { entityId: card.entity });
+    onCardAction?.("entity-detail", { entityId: card.entity });
   }, [onCardAction, card.entity]);
 
   const displayPct = optimisticPct ?? (isOn ? brightnessPct : 0);

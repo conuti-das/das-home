@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:lovelace": "vite build --config vite.lovelace.config.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

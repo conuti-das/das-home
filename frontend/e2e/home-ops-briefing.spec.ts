@@ -184,6 +184,8 @@ test.describe("HomeOpsBriefing card", () => {
     await page.route("**/ws*", (route) => route.abort());
 
     await page.goto("/");
+    // Landing is the launchpad overview; open the seeded "Home" view.
+    await page.getByRole("main").getByRole("button", { name: "Home", exact: true }).first().click();
 
     // Briefing card should render — be generous with first render (Tremor lazy chunk)
     const briefing = page.getByTestId("hob-briefing");

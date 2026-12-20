@@ -166,9 +166,17 @@ const FIXTURES: Record<string, Fixture> = {
   area_v2: { entity: "", config: AREA_CONFIG, extra: Object.values(AREA_CONFIG).filter((v) => v.includes(".")) },
   vehicle: { entity: "device_tracker.demo", config: { vehicleName: "Demo" } },
   sonos_group: { entity: "media_player.demo" },
-  // Ohne Entity-Overrides: mit Overrides läuft die Card in eine Fetch-Endlosschleife,
-  // siehe it.todo unten. Die Werte kommen hier aus der gemockten /api/insights-Antwort.
-  home_ops_briefing: { entity: "", config: {}, size: "2x2" },
+  // Mit Entity-Overrides (früher Fetch-Endlosschleife, siehe HomeOpsBriefing.test.tsx).
+  // Die Werte kommen aus der gemockten /api/insights-Antwort.
+  home_ops_briefing: {
+    entity: "",
+    config: {
+      energyEntity: "sensor.demo_energy",
+      occupancyEntity: "sensor.demo_presence",
+      uptimeEntities: ["sensor.demo_uptime"],
+    },
+    size: "2x2",
+  },
 };
 
 /**
@@ -324,12 +332,6 @@ describe("Card-Smoke-Tests", () => {
     const missing = getRegisteredTypes().filter((t) => !(t in FIXTURES));
     expect(missing).toEqual([]);
   });
-
-  it.todo(
-    "home_ops_briefing: BUG – mit Entity-Overrides (energyEntity, occupancyEntity, uptimeEntities) " +
-      "erzeugt extractOverrides() bei jedem Render ein neues Objekt, load() und der useEffect laufen " +
-      "neu an, /api/insights wird in einer Endlosschleife abgefragt",
-  );
 
   for (const type of getRegisteredTypes()) {
     const fixture = FIXTURES[type];

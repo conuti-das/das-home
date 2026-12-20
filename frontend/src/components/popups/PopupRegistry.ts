@@ -7,6 +7,12 @@ export interface PopupProps {
   props?: Record<string, unknown>;
 }
 
+/** Props for domain-specific control sections inside EntityDetailPopup. */
+export interface DetailControlsProps {
+  entityId: string;
+  callService: PopupProps["callService"];
+}
+
 const registry = new Map<string, ComponentType<PopupProps>>();
 
 export function registerPopup(id: string, component: ComponentType<PopupProps>) {

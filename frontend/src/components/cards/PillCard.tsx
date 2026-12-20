@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon } from "@ui5/webcomponents-react";
 import { useDashboardStore } from "@/stores/dashboardStore";
+import { useLongPress } from "@/hooks/useLongPress";
 import { getDomainStyle } from "@/utils/domainColors";
 import { CardErrorBoundary } from "./CardErrorBoundary";
 import "./PillCard.css";
@@ -16,6 +17,11 @@ interface PillCardProps {
   barValue?: number;
   barColor?: string;
   onClick?: () => void;
+  /**
+   * Opens the unified detail popup. Tap opens it when the card has no own
+   * `onClick` action; hold (500 ms) or right-click always opens it.
+   */
+  onMoreInfo?: () => void;
   children?: ReactNode;
   cardType: string;
   /** Dim the card to signal an unavailable/offline entity. */
@@ -33,11 +39,15 @@ export function PillCard({
   barValue,
   barColor,
   onClick,
+  onMoreInfo,
   children,
   cardType,
   muted = false,
 }: PillCardProps) {
   const editMode = useDashboardStore((s) => s.editMode);
+  const moreInfo = editMode ? undefined : onMoreInfo;
+  const longPress = useLongPress(moreInfo);
+  const handleClick = onClick ?? moreInfo;
   const style = getDomainStyle(entityId);
 
   const bg = isOn ? style.color : style.tint;
@@ -51,7 +61,8 @@ export function PillCard({
         <div
           className="pill-card pill-card--small"
           style={{ background: bg, color: textColor, opacity: muted ? 0.55 : undefined }}
-          onClick={onClick}
+          onClick={handleClick}
+          {...longPress}
         >
           {icon && (
             <div className="pill-card__icon-circle" style={{ background: style.iconBg }}>
@@ -76,7 +87,8 @@ export function PillCard({
       <div
         className="pill-card pill-card--big"
         style={{ background: bg, color: textColor, opacity: muted ? 0.55 : undefined }}
-        onClick={onClick}
+        onClick={handleClick}
+        {...longPress}
       >
         <div className="pill-card__top">
           <div className="pill-card__label" style={{ color: textColor }}>{label}</div>
