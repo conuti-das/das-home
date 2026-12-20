@@ -15,7 +15,7 @@
 
 ### Bestehend
 - [ ] Test-Backfill: Frontend Cards
-- [ ] Lovelace-native Distribution (das-home-insights) — Karte ohne Server gemergt (#9), HACS-Weg offen
+- [ ] Lovelace-Karte das-home-insights über HACS verteilbar machen (Karte selbst ist mit #9 gemergt)
 
 ## In Progress
 
@@ -42,6 +42,7 @@
 - [x] Fix: HomeOpsBriefing fragt `/api/insights` mit Entity-Overrides nicht mehr endlos ab (#5)
 - [x] Weitere E2E-Tests: HA-down + Config-override (#6)
 - [x] CI wieder lauffähig: ci.yml auf GitHub-hosted Runner (#8)
+- [x] Lovelace-native Distribution (das-home-insights): Briefing als eigenständige Lovelace-Karte (#9)
 
 ### Review-Session 2026-06-02 — verifizierte Bug-Fixes
 - [x] `/api/discovery` 500 (+9 s) → `max_size=None` bei `websockets.connect` (4 Dateien); 1148 Entities, 200 OK
