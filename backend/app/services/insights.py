@@ -127,42 +127,77 @@ def discover_kpi_entities(
     return result
 
 
+def entity_units(states: list[dict]) -> dict[str, str]:
+    """Map entity_id -> ``unit_of_measurement`` for states that have one."""
+    units: dict[str, str] = {}
+    for state in states:
+        entity_id = state.get("entity_id")
+        unit = _attr(state, "unit_of_measurement")
+        if entity_id and isinstance(unit, str) and unit:
+            units[entity_id] = unit
+    return units
+
+
 # ---------- KPI aggregation ----------
 
 
-def _daily_values(stats_rows: list[dict]) -> list[tuple[str, float]]:
-    """Collapse HA ``statistics_during_period`` rows to (date, sum) pairs.
+def _row_date(row: dict) -> str | None:
+    """Return the UTC date (ISO) of a statistics row's ``start``, or None."""
+    start = row.get("start")
+    if not start:
+        return None
+    # start is ISO 8601 or epoch ms — handle both.
+    if isinstance(start, (int, float)):
+        dt = datetime.fromtimestamp(start / 1000, tz=timezone.utc)
+    else:
+        try:
+            dt = datetime.fromisoformat(str(start).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return dt.date().isoformat()
 
-    HA can return multiple rows per day when period != "day"; we sum them up
-    per UTC date. For rows that already carry a ``sum`` (cumulative totals),
-    we take the diff between consecutive rows — otherwise the ``state`` /
-    ``mean`` value, whichever is populated.
+
+def _daily_values(stats_rows: list[dict]) -> list[tuple[str, float]]:
+    """Collapse HA ``statistics_during_period`` rows to (date, value) pairs.
+
+    HA can return multiple rows per day when period != "day"; we add them up
+    per UTC date. The value of a row is chosen in this order:
+
+    1. ``change`` — HA's own per-period consumption for metered statistics
+       (``state_class: total`` / ``total_increasing``). Already a delta.
+    2. ``sum`` — HA's running total since the statistic was created. The
+       consumption of a period is the difference to the previous row. The
+       first ``sum`` row of a window has no predecessor, so it only serves as
+       the baseline and is not counted (counting it would add the whole
+       lifetime total). Summed up, a window yields ``last sum - first sum``.
+       Negative steps (meter reset) count as 0.
+    3. ``state`` / ``mean`` — measurement statistics, taken as-is.
     """
     per_day: dict[str, float] = {}
     prev_sum: float | None = None
     for row in stats_rows:
-        start = row.get("start")
-        if not start:
+        date_key = _row_date(row)
+        if date_key is None:
             continue
-        # start is ISO 8601 or epoch ms — handle both.
-        if isinstance(start, (int, float)):
-            dt = datetime.fromtimestamp(start / 1000, tz=timezone.utc)
-        else:
-            try:
-                dt = datetime.fromisoformat(str(start).replace("Z", "+00:00"))
-            except ValueError:
-                continue
-        date_key = dt.date().isoformat()
 
-        if "sum" in row and row["sum"] is not None:
+        if row.get("change") is not None:
+            value = float(row["change"])
+            if row.get("sum") is not None:
+                prev_sum = float(row["sum"])
+        elif row.get("sum") is not None:
             current = float(row["sum"])
-            delta = (current - prev_sum) if prev_sum is not None else current
-            per_day[date_key] = per_day.get(date_key, 0.0) + max(delta, 0.0)
+            if prev_sum is None:
+                prev_sum = current
+                continue
+            value = max(current - prev_sum, 0.0)
             prev_sum = current
-        elif "state" in row and row["state"] is not None:
-            per_day[date_key] = per_day.get(date_key, 0.0) + float(row["state"])
-        elif "mean" in row and row["mean"] is not None:
-            per_day[date_key] = per_day.get(date_key, 0.0) + float(row["mean"])
+        elif row.get("state") is not None:
+            value = float(row["state"])
+        elif row.get("mean") is not None:
+            value = float(row["mean"])
+        else:
+            continue
+        per_day[date_key] = per_day.get(date_key, 0.0) + value
 
     return sorted(per_day.items())
 
@@ -193,6 +228,7 @@ def compute_kpi_aggregates(
     stats_yoy: dict[str, list[dict]] | None = None,
     *,
     now: datetime | None = None,
+    units: dict[str, str] | None = None,
 ) -> dict:
     """Aggregate raw HA statistics rows into KPI payloads.
 
@@ -209,6 +245,10 @@ def compute_kpi_aggregates(
         May be ``None`` (new install / no history).
     now:
         Injected "now" for deterministic tests; defaults to UTC now.
+    units:
+        Mapping ``entity_id -> unit`` (see :func:`entity_units`). The energy
+        KPI reports the unit of its entity (e.g. ``kWh`` or ``EUR``); an
+        unknown unit is reported as ``""``.
 
     Returns
     -------
@@ -217,6 +257,7 @@ def compute_kpi_aggregates(
     """
     now = now or datetime.now(timezone.utc)
     stats_yoy = stats_yoy or {}
+    units = units or {}
 
     kpis: dict[str, dict] = {}
 
@@ -224,7 +265,7 @@ def compute_kpi_aggregates(
     energy_id = entity_map.get("energy")
     kpis["energy_cost_today"] = _build_kpi(
         entity_id=energy_id,
-        unit="EUR",
+        unit=units.get(energy_id or "", ""),
         today_rows=stats_today.get(energy_id or "", []),
         trend_rows=stats_trend.get(energy_id or "", []),
         yoy_rows=stats_yoy.get(energy_id or "", []) if stats_yoy else [],
@@ -315,6 +356,11 @@ def _build_kpi(
 
     today_pairs = _daily_values(today_rows)
     today_value = today_pairs[-1][1] if today_pairs else None
+    if today_value is None and today_rows and trend_pairs:
+        # A today-window with a single ``sum`` row (no ``change``) has no
+        # baseline of its own; the 7-day window has the previous day's row.
+        today_date = _row_date(today_rows[-1])
+        today_value = dict(trend_pairs).get(today_date) if today_date else None
 
     if today_value is None and not trend_pairs:
         return {

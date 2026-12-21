@@ -57,6 +57,7 @@ from app.services.insights import (
     compute_kpi_aggregates,
     detect_anomalies,
     discover_kpi_entities,
+    entity_units,
     filter_monitored_entities,
 )
 from app.ws import proxy as ws_proxy
@@ -161,6 +162,10 @@ def clear_cache() -> None:
 # HA's recorder/statistics_during_period returns one row per period. We use
 # "day" granularity since KPIs roll up daily.
 _PERIOD = "day"
+# "change" is HA's per-period delta for metered (sum) statistics; "sum" is
+# the running total and only used as fallback. state/mean cover measurement
+# statistics.
+_STAT_TYPES = ("change", "sum", "state", "mean")
 
 
 async def _fetch_statistics(
@@ -186,6 +191,7 @@ async def _fetch_statistics(
             end_time=end.isoformat(),
             statistic_ids=entity_ids,
             period=_PERIOD,
+            types=list(_STAT_TYPES),
         )
     except Exception as exc:
         logger.warning("statistics fetch failed: %s", exc)
@@ -311,6 +317,7 @@ async def get_insights(
         stats_trend=stats_trend,
         stats_yoy=stats_yoy,
         now=now,
+        units=entity_units(states),
     )
 
     # If the HA call itself errored out, differentiate "error" from "no_data":

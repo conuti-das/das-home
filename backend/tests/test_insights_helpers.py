@@ -123,7 +123,8 @@ def test_aggregate_happy_path_with_yoy():
     assert len(energy["trend_7d"]) == 7
     assert energy["yoy_7d"] is not None
     assert len(energy["yoy_7d"]) == 7
-    assert energy["unit"] == "EUR"
+    # No units passed -> unit unknown, never a hard-coded currency.
+    assert energy["unit"] == ""
 
 
 def test_aggregate_no_yoy_returns_none():
